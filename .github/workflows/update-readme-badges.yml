@@ -15,7 +15,7 @@ jobs:
   update-badges:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
 
       - name: Count skills and patterns
         id: count
@@ -29,9 +29,12 @@ jobs:
           echo "Official: $OFFICIAL, Community: $COMMUNITY, Total Skills: $TOTAL_SKILLS, Patterns: $PATTERNS"
 
       - name: Update badge counts in README
+        env:
+          SKILLS_COUNT: ${{ steps.count.outputs.skills }}
+          PATTERNS_COUNT: ${{ steps.count.outputs.patterns }}
         run: |
-          sed -i "s/Skills-[0-9]*-green/Skills-${{ steps.count.outputs.skills }}-green/" README.md
-          sed -i "s/Patterns-[0-9]*-orange/Patterns-${{ steps.count.outputs.patterns }}-orange/" README.md
+          sed -i "s/Skills-[0-9]*-green/Skills-${SKILLS_COUNT}-green/" README.md
+          sed -i "s/Patterns-[0-9]*-orange/Patterns-${PATTERNS_COUNT}-orange/" README.md
 
       - name: Commit if changed
         run: |
