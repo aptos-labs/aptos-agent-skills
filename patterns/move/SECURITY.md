@@ -1463,6 +1463,28 @@ public fun transfer_with_notification(
 - Always use `#[module_lock]` when executing stored function values that may modify state
 - Non-public functions need `#[persistent]` attribute to gain `store` ability
 
+### 12.5 Proving Reentrancy and Hook Safety via Move Prover
+
+When using callbacks or dynamic hooks, you can prove that critical invariants are not broken during callbacks by writing
+MSL specifications.
+
+#### 12.5.1 State Mutex Proof Pattern
+
+If a function triggers a callback, you must guarantee that the internal state remains locked or is fully validated after
+callback execution.
+
+```move
+spec process_with_callback {
+    // Prove that the contract balance remains unchanged if callback fails
+    aborts_if balance < expected_amount;
+    // Prove that post-conditions of the function hold regardless of callback side-effects
+    ensures global<Pool>(pool_addr).balance == old(global<Pool>(pool_addr).balance) - amount;
+}
+```
+
+For comprehensive guidelines on writing formal specifications to prevent reentrancy and validation loopholes, refer to
+[FORMAL_VERIFICATION.md](file:///Users/punkcan/SourceCode/aptos-agent-skills/patterns/move/FORMAL_VERIFICATION.md).
+
 ---
 
 ## Pattern 13: Move Abilities
@@ -1613,6 +1635,8 @@ aptos move coverage summary
 - `OBJECTS.md` - Object model best practices
 - `TESTING.md` - Security testing patterns
 - `DIGITAL_ASSETS.md` - NFT security considerations
+- [FORMAL_VERIFICATION.md](file:///Users/punkcan/SourceCode/aptos-agent-skills/patterns/move/FORMAL_VERIFICATION.md) -
+  Move Prover formal verification patterns
 
 ---
 
