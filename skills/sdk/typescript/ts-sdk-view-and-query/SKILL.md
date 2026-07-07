@@ -178,7 +178,7 @@ const { resources, cursor } = await aptos.getAccountResourcesPage({
 ## Common mistakes
 
 | Mistake                                   | Correct approach                                                |
-| ----------------------------------------- | ---------------------------------------------------------------- |
+| ----------------------------------------- | --------------------------------------------------------------- |
 | Using getAccountCoinAmount                | Use `aptos.getBalance({ accountAddress, asset })`               |
 | Omitting `asset` in getBalance            | `asset` is required — pass a coin struct ID or FA metadata addr |
 | Using number for u128                     | Use `BigInt(result[0] as string)`                               |

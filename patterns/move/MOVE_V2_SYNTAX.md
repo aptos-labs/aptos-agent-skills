@@ -374,8 +374,8 @@ Move 2.3 introduces native signed integer types:
 
 ### Min/Max Values
 
-There are no builtin `MAX`/`MIN` constants for integer types (no `std::u64`, `std::i32`, etc. modules exist) — write
-the literal directly, optionally with a type suffix:
+There are no builtin `MAX`/`MIN` constants for integer types (no `std::u64`, `std::i32`, etc. modules exist) — write the
+literal directly, optionally with a type suffix:
 
 ```move
 let max: u64 = 18446744073709551615;

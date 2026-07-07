@@ -84,8 +84,8 @@ module my_addr::order_state_machine {
 ### 2. Tree-Like Data (No Recursive Enums)
 
 Move has no `Box`/heap-pointer type, and the compiler rejects a struct or enum that contains itself (directly or
-transitively) as a field — recursive data types are not supported. Model tree-like data with a flat `vector` of
-nodes referenced by index instead:
+transitively) as a field — recursive data types are not supported. Model tree-like data with a flat `vector` of nodes
+referenced by index instead:
 
 ```move
 module my_addr::expression_tree {

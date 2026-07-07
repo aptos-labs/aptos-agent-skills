@@ -252,9 +252,9 @@ aptos move run \
 
 ### 2. Gas Profiling
 
-There is no on-chain Move API to measure remaining/used gas inside a contract (no `gas` module exists in the
-framework). Use the `aptos` CLI's built-in gas profiler instead, which simulates the transaction and generates a
-flamegraph of gas usage per operation:
+There is no on-chain Move API to measure remaining/used gas inside a contract (no `gas` module exists in the framework).
+Use the `aptos` CLI's built-in gas profiler instead, which simulates the transaction and generates a flamegraph of gas
+usage per operation:
 
 ```bash
 aptos move run \

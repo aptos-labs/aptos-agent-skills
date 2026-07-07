@@ -863,8 +863,8 @@ struct GoodUser has key {
 
 ## Measurement and Monitoring
 
-There is no on-chain `get_storage_usage` function — Move has no API to query an account's stored byte size directly.
-Use these instead:
+There is no on-chain `get_storage_usage` function — Move has no API to query an account's stored byte size directly. Use
+these instead:
 
 **Estimate a struct's serialized size in a unit test** with `bcs::to_bytes` as a proxy for storage-slot size:
 
