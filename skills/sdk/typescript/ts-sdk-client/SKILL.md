@@ -124,7 +124,8 @@ const aptos = new Aptos(config);
 
 After construction, use the same `aptos` instance for:
 
-- **Account / balance:** `aptos.getAccountInfo()`, `aptos.getBalance()`, `aptos.getAccountResources()`, etc.
+- **Account / balance:** `aptos.getAccountInfo()`, `aptos.getBalance({ accountAddress, asset })`,
+  `aptos.getAccountResources()`, etc.
 - **Transactions:** `aptos.transaction.build.simple()`, `aptos.signAndSubmitTransaction()`,
   `aptos.waitForTransaction()`.
 - **View:** `aptos.view()`.

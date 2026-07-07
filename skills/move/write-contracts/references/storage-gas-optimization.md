@@ -56,16 +56,17 @@ public entry fun batch_register(users: vector<address>) {
 ```move
 // Production configuration for predictable gas
 let map = big_ordered_map::new_with_config<K, V>(
-    /* initial_capacity */ 100,
-    /* allocate_spare_slots */ true,   // Pre-allocate for predictable gas
-    /* reuse_slots */ true              // Reuse freed slots (no refund, but consistent cost)
+    0,      // inner_max_degree: 0 = auto-compute from first insert's key/value size
+    0,      // leaf_max_degree: 0 = auto-compute
+    true    // reuse_slots: keep freed slots for consistent insert costs
 );
+big_ordered_map::allocate_spare_slots(&mut map, 100); // pre-allocate 100 slots for predictable gas
 ```
 
 **Why this matters:**
 
-- `allocate_spare_slots`: Pre-allocates storage, avoiding variable gas for growth
-- `reuse_slots`: Keeps slots after removal, prevents refund but ensures predictable insert costs
+- `allocate_spare_slots(&mut map, n)`: Pre-allocates storage, avoiding variable gas for growth
+- `reuse_slots` (constructor arg): Keeps slots after removal, prevents refund but ensures predictable insert costs
 
 **Gas impact:**
 
@@ -81,11 +82,8 @@ struct Leaderboard has key {
 
 fun init_module(deployer: &signer) {
     // Configure for 100+ expected players
-    let scores = big_ordered_map::new_with_config<u64, address>(
-        100,  // Initial capacity
-        true, // Allocate spare slots
-        true  // Reuse slots
-    );
+    let scores = big_ordered_map::new_with_config<u64, address>(0, 0, true); // reuse_slots
+    big_ordered_map::allocate_spare_slots(&mut scores, 100); // pre-allocate for predictable gas
 
     move_to(deployer, Leaderboard { scores });
 }
@@ -223,11 +221,8 @@ public entry fun batch_add(keys: vector<K>, values: vector<V>) {
 
 ```move
 // Good: Pre-configured for predictable gas
-let leaderboard = big_ordered_map::new_with_config<u64, address>(
-    100,    // Expected capacity
-    true,   // Allocate spare slots
-    true    // Reuse slots
-);
+let leaderboard = big_ordered_map::new_with_config<u64, address>(0, 0, true); // reuse_slots
+big_ordered_map::allocate_spare_slots(&mut leaderboard, 100); // expected capacity
 // Predictable gas even as users join/leave
 ```
 
@@ -368,11 +363,8 @@ aptos move run \
 ```move
 // DAO with predictable gas
 fun init_module(deployer: &signer) {
-    let proposals = big_ordered_map::new_with_config<u64, Proposal>(
-        1000,  // Worst-case capacity
-        true,  // Allocate spare slots
-        true   // Reuse slots
-    );
+    let proposals = big_ordered_map::new_with_config<u64, Proposal>(0, 0, true); // reuse_slots
+    big_ordered_map::allocate_spare_slots(&mut proposals, 1000); // worst-case capacity
     move_to(deployer, DAO { proposals, next_id: 0 });
 }
 ```

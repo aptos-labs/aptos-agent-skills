@@ -135,30 +135,6 @@ const authKey = Account.authKey({ publicKey: account.publicKey });
 
 ---
 
-## Serialization (toHex / fromHex)
-
-Use when persisting or sending account (e.g. server-only, never expose private key to frontend):
-
-```typescript
-import { Account, AccountUtils } from "@aptos-labs/ts-sdk";
-
-const account = Account.generate();
-
-// Serialize to hex (includes private key – treat as secret)
-const hex = AccountUtils.toHexString(account);
-
-// Deserialize back
-const restored = AccountUtils.fromHex(hex);
-
-// Typed deserialize
-const edAccount = AccountUtils.ed25519AccountFromHex(hex);
-const singleAccount = AccountUtils.singleKeyAccountFromHex(hex);
-const multiAccount = AccountUtils.multiKeyAccountFromHex(hex);
-const keylessAccount = AccountUtils.keylessAccountFromHex(hex);
-```
-
----
-
 ## Signing
 
 ```typescript

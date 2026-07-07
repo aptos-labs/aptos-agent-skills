@@ -265,22 +265,23 @@ fun consume_token(token: Token) {
 }
 ```
 
-### Recursive Enums
+### No Recursive Enums
 
-Enums can be recursive using `Box` for heap allocation:
+Move has no `Box`/heap-pointer type, and the compiler rejects a struct or enum that contains itself (directly or
+transitively) as a field. Model tree-like data with a flat `vector` of nodes referenced by index instead:
 
 ```move
-enum Expr has drop {
+enum ExprNode has drop, store {
     Literal(u64),
-    Add(Box<Expr>, Box<Expr>),
-    Mul(Box<Expr>, Box<Expr>),
+    Add(u64, u64), // indices into a `vector<ExprNode>`
+    Mul(u64, u64),
 }
 
-fun eval(expr: &Expr): u64 {
-    match (expr) {
-        Expr::Literal(value) => *value,
-        Expr::Add(left, right) => eval(&*left) + eval(&*right),
-        Expr::Mul(left, right) => eval(&*left) * eval(&*right),
+fun eval(nodes: &vector<ExprNode>, idx: u64): u64 {
+    match (vector::borrow(nodes, idx)) {
+        ExprNode::Literal(value) => *value,
+        ExprNode::Add(left, right) => eval(nodes, *left) + eval(nodes, *right),
+        ExprNode::Mul(left, right) => eval(nodes, *left) * eval(nodes, *right),
     }
 }
 ```
@@ -371,12 +372,15 @@ Move 2.3 introduces native signed integer types:
 | `i128` | 128-bit | -1.7e38 to 1.7e38               |
 | `i256` | 256-bit | -5.8e76 to 5.8e76               |
 
-### Builtin Constants
+### Min/Max Values
+
+There are no builtin `MAX`/`MIN` constants for integer types (no `std::u64`, `std::i32`, etc. modules exist) — write
+the literal directly, optionally with a type suffix:
 
 ```move
-let max = std::u64::MAX; // 18446744073709551615
-let min = std::i32::MIN; // -2147483648
-let max_signed = std::i64::MAX;
+let max: u64 = 18446744073709551615;
+let min: i32 = -2147483648;
+let max_signed = 9223372036854775807i64;
 ```
 
 ### Use Cases

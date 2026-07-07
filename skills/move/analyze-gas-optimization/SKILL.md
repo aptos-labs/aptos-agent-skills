@@ -238,11 +238,11 @@ public fun find_item(storage: &Storage, id: u64): Option<Item> {
 ### 1. Transaction Simulation
 
 ```bash
-# Simulate to get gas estimate
-aptos move run-function \
+# Simulate locally to get a gas estimate (no on-chain submission)
+aptos move run \
     --function-id 0x1::module::function \
     --args ... \
-    --simulate
+    --local
 
 # Output includes:
 # - gas_unit_price
@@ -252,17 +252,15 @@ aptos move run-function \
 
 ### 2. Gas Profiling
 
-```move
-#[test]
-public fun test_gas_usage() {
-    // Measure gas for operation
-    let gas_before = gas::remaining_gas();
-    expensive_operation();
-    let gas_used = gas_before - gas::remaining_gas();
+There is no on-chain Move API to measure remaining/used gas inside a contract (no `gas` module exists in the
+framework). Use the `aptos` CLI's built-in gas profiler instead, which simulates the transaction and generates a
+flamegraph of gas usage per operation:
 
-    // Assert reasonable gas usage
-    assert!(gas_used < MAX_ACCEPTABLE_GAS, E_TOO_EXPENSIVE);
-}
+```bash
+aptos move run \
+    --function-id 0x1::module::function \
+    --args ... \
+    --profile-gas
 ```
 
 ## Optimization Checklist
