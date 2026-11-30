@@ -71,9 +71,10 @@ await aptos.fundAccount({
 
 // Account queries
 const balance = await aptos.getBalance({
-  accountAddress: account.accountAddress
+  accountAddress: account.accountAddress,
+  asset: "0x1::aptos_coin::AptosCoin" // required: coin struct ID or FA metadata address
 });
-// Returns bigint in octas (1 APT = 100_000_000 octas)
+// Returns a number in octas (1 APT = 100_000_000 octas)
 const resources = await aptos.getAccountResources({
   accountAddress: account.accountAddress
 });
@@ -210,27 +211,52 @@ const pendingTx = await aptos.transaction.submit.multiAgent({
 
 ## Events
 
+There is no dedicated `getAccountEvents*` client method. Query events through the indexer GraphQL API via
+`aptos.queryIndexer`:
+
 ```typescript
-const events = await aptos.getAccountEventsByEventType({
-  accountAddress: MODULE_ADDRESS,
-  eventType: `${MODULE_ADDRESS}::counter::IncrementEvent`,
-  options: { offset: 0, limit: 25 }
+const events = await aptos.queryIndexer<{ events: { data: unknown; type: string }[] }>({
+  query: {
+    query: `
+      query GetEvents($address: String, $eventType: String) {
+        events(
+          where: { indexed_type: { _eq: $eventType }, account_address: { _eq: $address } }
+          limit: 25
+        ) {
+          data
+          type
+        }
+      }
+    `,
+    variables: { address: MODULE_ADDRESS, eventType: `${MODULE_ADDRESS}::counter::IncrementEvent` }
+  }
 });
 ```
 
 ---
 
-## Gas Profiling
+## Gas Estimation
+
+There is no `aptos.gasProfile()` client method (gas profiling is an `aptos move gas-profile` CLI feature, not an SDK
+method). From the SDK, get the current gas unit price estimate and simulate a transaction to see gas used:
 
 ```typescript
-// Profile gas usage of a transaction
-const gasProfile = await aptos.gasProfile({
+// Current network gas price estimate
+const { gas_estimate } = await aptos.getGasPriceEstimation();
+
+// Simulate to see gas_used for a specific transaction
+const transaction = await aptos.transaction.build.simple({
   sender: account.accountAddress,
   data: {
     function: `${MODULE_ADDRESS}::module::function_name`,
     functionArguments: []
   }
 });
+const [simulation] = await aptos.transaction.simulate.simple({
+  signerPublicKey: account.publicKey,
+  transaction
+});
+console.log(simulation.gas_used, simulation.success);
 ```
 
 ---

@@ -81,40 +81,41 @@ module my_addr::order_state_machine {
 }
 ```
 
-### 2. Recursive Data Structures
+### 2. Tree-Like Data (No Recursive Enums)
 
-Enums with `Box` enable tree-like data structures:
+Move has no `Box`/heap-pointer type, and the compiler rejects a struct or enum that contains itself (directly or
+transitively) as a field — recursive data types are not supported. Model tree-like data with a flat `vector` of nodes
+referenced by index instead:
 
 ```move
 module my_addr::expression_tree {
-    use std::box::Box;
-
-    /// Arithmetic expression tree
-    enum Expr has drop {
+    /// Arithmetic expression tree node. `Add`/`Mul` reference other nodes by index
+    /// into the `nodes` vector rather than embedding them directly.
+    enum ExprNode has drop, store {
         Literal(u64),
-        Add(Box<Expr>, Box<Expr>),
-        Mul(Box<Expr>, Box<Expr>),
+        Add(u64, u64),
+        Mul(u64, u64),
     }
 
-    /// Evaluate expression recursively
-    fun eval(expr: &Expr): u64 {
-        match (expr) {
-            Expr::Literal(val) => *val,
-            Expr::Add(left, right) => eval(&*left) + eval(&*right),
-            Expr::Mul(left, right) => eval(&*left) * eval(&*right),
+    /// Evaluate the expression rooted at `idx`
+    fun eval(nodes: &vector<ExprNode>, idx: u64): u64 {
+        match (vector::borrow(nodes, idx)) {
+            ExprNode::Literal(val) => *val,
+            ExprNode::Add(left, right) => eval(nodes, *left) + eval(nodes, *right),
+            ExprNode::Mul(left, right) => eval(nodes, *left) * eval(nodes, *right),
         }
     }
 
     /// Build expression: (2 + 3) * 4
     fun example(): u64 {
-        let expr = Expr::Mul(
-            Box::new(Expr::Add(
-                Box::new(Expr::Literal(2)),
-                Box::new(Expr::Literal(3)),
-            )),
-            Box::new(Expr::Literal(4)),
-        );
-        eval(&expr) // Returns 20
+        let nodes = vector[
+            ExprNode::Literal(2),        // idx 0
+            ExprNode::Literal(3),        // idx 1
+            ExprNode::Add(0, 1),         // idx 2: nodes[0] + nodes[1]
+            ExprNode::Literal(4),        // idx 3
+            ExprNode::Mul(2, 3),         // idx 4: nodes[2] * nodes[3]
+        ];
+        eval(&nodes, 4) // Returns 20
     }
 }
 ```

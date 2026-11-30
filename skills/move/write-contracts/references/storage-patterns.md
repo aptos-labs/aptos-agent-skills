@@ -106,27 +106,29 @@ struct Leaderboard has key {
 }
 
 fun init_module(deployer: &signer) {
-    let scores = big_ordered_map::new_with_config<u64, address>(
-        100,  // initial capacity
-        true, // allocate_spare_slots
-        true  // reuse_slots
-    );
+    let scores = big_ordered_map::new_with_config<u64, address>(0, 0, true); // reuse_slots
+    big_ordered_map::allocate_spare_slots(&mut scores, 100); // pre-allocate for predictable gas
     move_to(deployer, Leaderboard { scores });
 }
 
 // Iterate top 10: iterate from max score
 public fun get_top_10(): vector<address> acquires Leaderboard {
     let leaderboard = borrow_global<Leaderboard>(@my_addr);
-    let top = vector[];
-    let count = 0;
 
-    big_ordered_map::for_each_reverse(&leaderboard.scores, |_score, player| {
-        if (count < 10) {
-            vector::push_back(&mut top, *player);
-            count = count + 1;
-        }
+    // BigOrderedMap has no for_each_reverse - collect ascending, then reverse
+    let all_players = vector[];
+    big_ordered_map::for_each_ref(&leaderboard.scores, |_score, player| {
+        vector::push_back(&mut all_players, *player);
     });
+    vector::reverse(&mut all_players);
 
+    let top = vector[];
+    let i = 0;
+    let len = vector::length(&all_players);
+    while (i < 10 && i < len) {
+        vector::push_back(&mut top, *vector::borrow(&all_players, i));
+        i = i + 1;
+    };
     top
 }
 ```

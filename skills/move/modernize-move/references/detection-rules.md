@@ -188,9 +188,10 @@ Rules marked **Breaking: No** are internal refactors safe for compatible upgrade
 - **Breaking:** Yes — different storage layout, incompatible with existing on-chain data.
 - **Confidence:** Medium — API differences exist
 - **Search for:** `aptos_std::smart_table`, `SmartTable<`
-- **Replace with:** `aptos_std::big_ordered_map`, `BigOrderedMap<`
-- **Scope of change:** API differences: `contains(&key)` vs `contains(key)`, `remove(&key)` vs `remove(key)`, different
-  initialization.
+- **Replace with:** `aptos_framework::big_ordered_map`, `BigOrderedMap<`
+- **Scope of change:** `SmartTable` accessors (`contains`, `borrow`, `borrow_mut`, `remove`) take the key by value;
+  `BigOrderedMap`'s equivalents take it by reference (`&key`) — `add` is unchanged (key by value on both). Also
+  different initialization (see T3-05 in transformation-guide.md for the full mapping).
 - **Detection regex:** `SmartTable<` or `smart_table::`
 
 ### T3-06: State-Variant Structs → Enum Types (Move 2.0+)

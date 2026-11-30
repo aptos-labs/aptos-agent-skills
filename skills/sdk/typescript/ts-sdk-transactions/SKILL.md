@@ -94,9 +94,9 @@ const transactionWithOptions = await aptos.transaction.build.simple({
   sender: account.accountAddress,
   data: { function: "...", functionArguments: [] },
   options: {
-    maxGasAmount: 2000n,
-    gasUnitPrice: 100n,
-    expireTimestamp: BigInt(Math.floor(Date.now() / 1000) + 600)
+    maxGasAmount: 2000,
+    gasUnitPrice: 100,
+    expireTimestamp: Math.floor(Date.now() / 1000) + 600
   }
 });
 ```

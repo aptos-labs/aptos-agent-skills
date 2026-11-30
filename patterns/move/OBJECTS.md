@@ -325,23 +325,27 @@ public entry fun transfer_item(
 
 **When to use:** Freely transferable objects (standard NFTs with ungated transfers, currencies)
 
+**Note:** `allow_ungated_transfer` is `true` by default when an object is created — you only need
+`enable_ungated_transfer` to turn transfers back on after previously disabling them with `disable_ungated_transfer`.
+Both take a `&TransferRef`, not `&ConstructorRef`.
+
 ```move
-/// Enable ungated transfers in constructor
+/// Objects are ungated-transferable by default; no extra call needed at creation.
 public fun create_transferable_item(creator: &signer, name: String): Object<Item> {
     let constructor_ref = object::create_object(signer::address_of(creator));
-
-    // Enable ungated transfers - anyone can initiate transfers
-    object::enable_ungated_transfer(&constructor_ref);
-
     let object_signer = object::generate_signer(&constructor_ref);
 
-    // No need to store TransferRef if using ungated transfers
     move_to(&object_signer, Item {
         name,
         owner: signer::address_of(creator),
     });
 
     object::object_from_constructor_ref<Item>(&constructor_ref)
+}
+
+/// Re-enable ungated transfers after they were disabled with `disable_ungated_transfer`
+public fun re_enable_transfers(transfer_ref: &object::TransferRef) {
+    object::enable_ungated_transfer(transfer_ref);
 }
 
 /// Transfer function (callable by anyone if ungated)
@@ -684,21 +688,21 @@ public entry fun update_item(item: Object<Item>, new_name: String) acquires Item
 
 ## Reference Table: Object Functions
 
-| Function                                                  | Purpose                             | When to Use                            |
-| --------------------------------------------------------- | ----------------------------------- | -------------------------------------- |
-| `object::create_object(owner_addr)`                       | Create random-address object        | NFTs, items, unique entities           |
-| `object::create_named_object(creator, seed)`              | Create deterministic-address object | Singletons, registries, protocol state |
-| `object::generate_signer(&ConstructorRef)`                | Get object's signer                 | During construction to store data      |
-| `object::generate_transfer_ref(&ConstructorRef)`          | Generate transfer capability        | When you need controlled transfers     |
-| `object::generate_delete_ref(&ConstructorRef)`            | Generate delete capability          | When object can be destroyed           |
-| `object::generate_extend_ref(&ConstructorRef)`            | Generate extension capability       | When you need future extensions        |
-| `object::object_from_constructor_ref<T>(&ConstructorRef)` | Convert ConstructorRef to Object<T> | Return from constructor function       |
-| `object::owner(obj)`                                      | Get object owner address            | Verify ownership                       |
-| `object::object_address(&obj)`                            | Get object's address                | Access stored data                     |
-| `object::address_to_object<T>(addr)`                      | Convert address to typed object     | When you have address, need Object<T>  |
-| `object::transfer_with_ref(LinearTransferRef, to)`        | Transfer with TransferRef           | Controlled transfers                   |
-| `object::enable_ungated_transfer(&ConstructorRef)`        | Allow free transfers                | Standard NFTs                          |
-| `object::delete(DeleteRef)`                               | Delete object                       | Destroy burnable objects               |
+| Function                                                  | Purpose                                 | When to Use                            |
+| --------------------------------------------------------- | --------------------------------------- | -------------------------------------- |
+| `object::create_object(owner_addr)`                       | Create random-address object            | NFTs, items, unique entities           |
+| `object::create_named_object(creator, seed)`              | Create deterministic-address object     | Singletons, registries, protocol state |
+| `object::generate_signer(&ConstructorRef)`                | Get object's signer                     | During construction to store data      |
+| `object::generate_transfer_ref(&ConstructorRef)`          | Generate transfer capability            | When you need controlled transfers     |
+| `object::generate_delete_ref(&ConstructorRef)`            | Generate delete capability              | When object can be destroyed           |
+| `object::generate_extend_ref(&ConstructorRef)`            | Generate extension capability           | When you need future extensions        |
+| `object::object_from_constructor_ref<T>(&ConstructorRef)` | Convert ConstructorRef to Object<T>     | Return from constructor function       |
+| `object::owner(obj)`                                      | Get object owner address                | Verify ownership                       |
+| `object::object_address(&obj)`                            | Get object's address                    | Access stored data                     |
+| `object::address_to_object<T>(addr)`                      | Convert address to typed object         | When you have address, need Object<T>  |
+| `object::transfer_with_ref(LinearTransferRef, to)`        | Transfer with TransferRef               | Controlled transfers                   |
+| `object::enable_ungated_transfer(&TransferRef)`           | Re-allow free transfers (on by default) | Standard NFTs                          |
+| `object::delete(DeleteRef)`                               | Delete object                           | Destroy burnable objects               |
 
 ---
 

@@ -148,7 +148,7 @@ access **Example:** `OrderedMap<String, ConfigValue>` for feature flags
 **Code Example:**
 
 ```move
-use aptos_std::ordered_map::{Self, OrderedMap};
+use aptos_framework::ordered_map::{Self, OrderedMap};
 
 struct Config has key {
     settings: OrderedMap<String, bool>,
@@ -192,7 +192,7 @@ sorted data, ordered iteration **Example:** `BigOrderedMap<u64, PlayerData>` for
 **Code Example:**
 
 ```move
-use aptos_std::big_ordered_map::{Self, BigOrderedMap};
+use aptos_framework::big_ordered_map::{Self, BigOrderedMap};
 
 struct Leaderboard has key {
     scores: BigOrderedMap<u64, address>,  // score -> player
@@ -201,10 +201,11 @@ struct Leaderboard has key {
 fun init_module(deployer: &signer) {
     // Production configuration for predictable gas
     let scores = big_ordered_map::new_with_config<u64, address>(
-        100,    // initial_capacity
-        true,   // allocate_spare_slots - pre-allocate for predictable gas
+        0,      // inner_max_degree - 0 = auto-compute from first insert's key/value size
+        0,      // leaf_max_degree - 0 = auto-compute
         true    // reuse_slots - reuse freed slots for consistent costs
     );
+    big_ordered_map::allocate_spare_slots(&mut scores, 100); // pre-allocate for predictable gas
 
     move_to(deployer, Leaderboard { scores });
 }
@@ -233,17 +234,21 @@ public entry fun update_score(player: &signer, new_score: u64) acquires Leaderbo
 // Get top N players (iterate from max score)
 public fun get_top_players(n: u64): vector<address> acquires Leaderboard {
     let leaderboard = borrow_global<Leaderboard>(@my_addr);
-    let top_players = vector[];
-    let count = 0;
 
-    // Iterate in descending order
-    big_ordered_map::for_each_reverse(&leaderboard.scores, |_score, player| {
-        if (count < n) {
-            vector::push_back(&mut top_players, *player);
-            count = count + 1;
-        }
+    // BigOrderedMap has no for_each_reverse - collect ascending, then reverse
+    let all_players = vector[];
+    big_ordered_map::for_each_ref(&leaderboard.scores, |_score, player| {
+        vector::push_back(&mut all_players, *player);
     });
+    vector::reverse(&mut all_players);
 
+    let top_players = vector[];
+    let i = 0;
+    let len = vector::length(&all_players);
+    while (i < n && i < len) {
+        vector::push_back(&mut top_players, *vector::borrow(&all_players, i));
+        i = i + 1;
+    };
     top_players
 }
 ```
@@ -262,7 +267,7 @@ use aptos_std::smart_table::{Self, SmartTable};
 let table = smart_table::new<K, V>();
 
 // NEW (use instead)
-use aptos_std::big_ordered_map::{Self, BigOrderedMap};
+use aptos_framework::big_ordered_map::{Self, BigOrderedMap};
 let map = big_ordered_map::new<K, V>();
 ```
 
@@ -295,8 +300,8 @@ use aptos_std::table::{Self, Table};
 use aptos_std::table_with_length::{Self, TableWithLength};
 
 // OrderedMap
-use aptos_std::ordered_map::{Self, OrderedMap};
+use aptos_framework::ordered_map::{Self, OrderedMap};
 
 // BigOrderedMap
-use aptos_std::big_ordered_map::{Self, BigOrderedMap};
+use aptos_framework::big_ordered_map::{Self, BigOrderedMap};
 ```

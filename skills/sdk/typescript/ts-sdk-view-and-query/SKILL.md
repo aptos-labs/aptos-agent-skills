@@ -22,8 +22,9 @@ modules.
 
 ## ALWAYS
 
-1. **Use `aptos.getBalance({ accountAddress })` for APT balance** – not deprecated `getAccountCoinAmount` /
-   `getAccountAPTAmount`.
+1. **Use `aptos.getBalance({ accountAddress, asset })` for balance** – not deprecated `getAccountCoinAmount` /
+   `getAccountAPTAmount`. `asset` is required (a coin struct ID or FA metadata address); it returns a `number`, not a
+   `bigint`.
 2. **Use `aptos.view()` for Move view functions** – pass `function`, `functionArguments`, and optional `typeArguments`.
 3. **Use `bigint` for u128/u256 view return values** – cast `result[0]` to `BigInt(...)` when the Move function returns
    u128/u256.
@@ -37,15 +38,16 @@ modules.
 
 ---
 
-## getBalance (APT)
+## getBalance (APT or any coin/FA)
 
 ```typescript
 const balance = await aptos.getBalance({
-  accountAddress: account.accountAddress
+  accountAddress: account.accountAddress,
+  asset: "0x1::aptos_coin::AptosCoin" // required: coin struct ID or FA metadata address
 });
-// balance is bigint in octas (1 APT = 100_000_000 octas)
-const apt = balance / 100_000_000n;
-const remainder = balance % 100_000_000n;
+// balance is a number in octas (1 APT = 100_000_000 octas)
+const apt = Math.floor(balance / 100_000_000);
+const remainder = balance % 100_000_000;
 console.log(`${apt}.${remainder.toString().padStart(8, "0")} APT`);
 ```
 
@@ -137,10 +139,10 @@ const modules = await aptos.getAccountModules({
 
 ---
 
-## getModule (single module by name)
+## getAccountModule (single module by name)
 
 ```typescript
-const module = await aptos.getModule({
+const module = await aptos.getAccountModule({
   accountAddress: modulePublisherAddress,
   moduleName: "counter"
 });
@@ -175,11 +177,12 @@ const { resources, cursor } = await aptos.getAccountResourcesPage({
 
 ## Common mistakes
 
-| Mistake                                   | Correct approach                                              |
-| ----------------------------------------- | ------------------------------------------------------------- |
-| Using getAccountCoinAmount                | Use `aptos.getBalance({ accountAddress })`                    |
-| Using number for u128                     | Use `BigInt(result[0] as string)`                             |
-| Forgetting typeArguments for generic view | Add `typeArguments: [coinType]` when Move function is generic |
+| Mistake                                   | Correct approach                                                |
+| ----------------------------------------- | --------------------------------------------------------------- |
+| Using getAccountCoinAmount                | Use `aptos.getBalance({ accountAddress, asset })`               |
+| Omitting `asset` in getBalance            | `asset` is required — pass a coin struct ID or FA metadata addr |
+| Using number for u128                     | Use `BigInt(result[0] as string)`                               |
+| Forgetting typeArguments for generic view | Add `typeArguments: [coinType]` when Move function is generic   |
 
 ---
 

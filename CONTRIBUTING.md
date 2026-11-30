@@ -53,7 +53,7 @@ cd ../aptos-move-agent-skills-testing
 **Apply improvements:**
 
 ```bash
-cd ../move-agent-skills
+cd ../aptos-agent-skills
 git checkout -b feature/iteration-NNN-improvements
 
 # Update skills/*.md and patterns/*.md based on findings
@@ -96,7 +96,7 @@ If you find specific issues without running the full workflow:
 
 **For setup files:**
 
-- Improve `setups/AGENTS.md` orchestration
+- Improve `CLAUDE.md` skill routing and orchestration
 - Add missing integrations
 - Update tool references
 
@@ -148,7 +148,7 @@ Your PR must **not** modify:
 - Official skills under `skills/`
 - The official skills table in `CLAUDE.md`
 - The official `aptos-agent-skills` plugin entry in `.claude-plugin/marketplace.json`
-- Any orchestrator routing (e.g., `use-typescript-sdk`)
+- Any orchestrator routing (e.g., `use-ts-sdk`)
 
 ### 5. Bug Fixes
 

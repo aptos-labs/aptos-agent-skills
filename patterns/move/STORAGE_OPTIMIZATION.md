@@ -449,7 +449,7 @@ let seen = smart_table::new<address, bool>();
 let i = 0;
 while (i < num_owners) {
     let owner = *vector::borrow(&owners, i);
-    assert!(!smart_table::contains(&seen, &owner), E_DUPLICATE_OWNER);
+    assert!(!smart_table::contains(&seen, owner), E_DUPLICATE_OWNER);
     smart_table::add(&mut seen, owner, true);
     i = i + 1;
 };
@@ -605,8 +605,8 @@ public entry fun deposit_collateral(
     let asset_addr = object::object_address(&asset);
 
     // Update or add collateral for this asset
-    if (smart_table::contains(&position.collateral, &asset_addr)) {
-        let current = smart_table::borrow_mut(&mut position.collateral, &asset_addr);
+    if (smart_table::contains(&position.collateral, asset_addr)) {
+        let current = smart_table::borrow_mut(&mut position.collateral, asset_addr);
         *current = *current + (amount as u128);
     } else {
         smart_table::add(&mut position.collateral, asset_addr, amount as u128);
@@ -863,24 +863,22 @@ struct GoodUser has key {
 
 ## Measurement and Monitoring
 
+There is no on-chain `get_storage_usage` function — Move has no API to query an account's stored byte size directly. Use
+these instead:
+
+**Estimate a struct's serialized size in a unit test** with `bcs::to_bytes` as a proxy for storage-slot size:
+
 ```move
 #[test]
-public fun test_storage_size() {
-    let account = account::create_account_for_test(@0x1);
-
-    // Measure before
-    let size_before = account::get_storage_usage(&account);
-
-    // Create storage
-    create_large_struct(&account);
-
-    // Measure after
-    let size_after = account::get_storage_usage(&account);
-
-    // Calculate cost
-    let bytes_used = size_after - size_before;
-    let storage_cost = bytes_used * STORAGE_PRICE_PER_BYTE;
-
-    assert!(bytes_used < MAX_ACCEPTABLE_SIZE, E_TOO_LARGE);
+public fun test_struct_size() {
+    let data = LargeStruct { /* ... */ };
+    let serialized_bytes = bcs::to_bytes(&data);
+    assert!(vector::length(&serialized_bytes) < MAX_ACCEPTABLE_SIZE, E_TOO_LARGE);
 }
+```
+
+**Measure real gas cost of a transaction** with the `aptos` CLI's gas profiler, which reports storage fee breakdown:
+
+```bash
+aptos move run --function-id 'default::my_module::my_function' --profile-gas
 ```

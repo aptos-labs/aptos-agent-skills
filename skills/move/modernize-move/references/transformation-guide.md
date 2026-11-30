@@ -376,12 +376,14 @@ This is a major rewrite. Key API differences:
 
 Replace `SmartTable<K, V>` with `BigOrderedMap<K, V>`. Replace `smart_table::` prefix with `big_ordered_map::`.
 
-**Key API differences:**
+**Key API differences:** `SmartTable` takes the key **by value** in every accessor; `BigOrderedMap` takes it **by
+reference** in every accessor except `add`:
 
-- `contains(&table, &key)` → `contains(&map, key)` (no reference on key)
-- `remove(&mut table, &key)` → `remove(&mut map, key)` (no reference on key)
-- `borrow(&table, &key)` → `borrow(&map, key)` (no reference on key)
-- `borrow_mut(&mut table, &key)` → `borrow_mut(&mut map, key)` (no reference on key)
+- `contains(&table, key)` → `contains(&map, &key)` (add a reference on key)
+- `remove(&mut table, key)` → `remove(&mut map, &key)` (add a reference on key)
+- `borrow(&table, key)` → `borrow(&map, &key)` (add a reference on key)
+- `borrow_mut(&mut table, key)` → `borrow_mut(&mut map, &key)` (add a reference on key)
+- `add(&mut table, key, value)` → `add(&mut map, key, value)` (unchanged — both take key by value)
 - Initialization: `smart_table::new()` → `big_ordered_map::new()`
 
 ### T3-07: Manual Loop Iteration → Stdlib Inline Functions + Lambdas
