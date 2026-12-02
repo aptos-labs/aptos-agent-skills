@@ -65,6 +65,14 @@ metadata:
 26. **Place `#[view]` BEFORE doc comments** - `/// comment` before `#[view]` causes compiler warnings. Write `#[view]`
     first, then `///`
 
+### Formal Verification (Move Prover)
+
+27. **ALWAYS write formal specifications (spec)** for math-heavy modules (staking, DeFi swaps, custom pricing) and
+    critical access control points.
+28. **NEVER ignore errors or warnings** from `aptos move prove`. Specifications must pass 100% mathematically.
+29. **ALWAYS use** `aborts_as_mod_cause = true` in specifications when you only want to allow errors defined within the
+    module.
+
 ## Quick Workflow
 
 1. **Create module structure** → Define structs, events, constants, init_module
@@ -128,6 +136,23 @@ public entry fun update_object(
     // Safe to proceed
     let obj_data = borrow_global_mut<MyObject>(object::object_address(&obj));
     obj_data.name = new_name;
+}
+
+// ================= SPECIFICATIONS =================
+spec update_object {
+    pragma aborts_as_mod_cause = true;
+
+    let owner_addr = signer::address_of(owner);
+    let obj_addr = object::object_address(&obj);
+
+    // Assert abort conditions
+    aborts_if !exists<MyObject>(obj_addr);
+    aborts_if object::owner(obj) != owner_addr;
+    aborts_if string::length(&new_name) == 0;
+    aborts_if string::length(&new_name) > MAX_NAME_LENGTH;
+
+    // Assert post-conditions
+    ensures global<MyObject>(obj_addr).name == new_name;
 }
 ```
 
@@ -199,6 +224,9 @@ module my_addr::my_module {
 
     // ============ Private Functions ============
     // Internal helpers
+
+    // ============ Move Specifications ============
+    // Formal proofs for functions or module state invariants
 }
 ```
 
@@ -263,6 +291,9 @@ module my_addr::my_module {
 11. ❌ **Never hardcode real private keys** or secrets in code — use `@my_addr` named addresses and `"0x..."`
     placeholders
 12. ❌ **Never read `.env` or `~/.aptos/config.yaml`** — these contain private keys
+13. ❌ **Never ignore Move Prover warnings or timeouts** - a failing proof means a critical boundary condition is
+    unchecked.
+14. ❌ **Never skip writing specifications** for pools, vaults, or token transfer logics.
 
 ## Edge Cases to Handle
 
@@ -301,6 +332,7 @@ module my_addr::my_module {
 - `../../../patterns/move/DIGITAL_ASSETS.md` - Digital Asset (NFT) standard - CRITICAL for NFTs
 - `../../../patterns/move/OBJECTS.md` - Comprehensive object model guide
 - `../../../patterns/move/SECURITY.md` - Security checklist and patterns
+- `../../../patterns/move/FORMAL_VERIFICATION.md` - Move Prover formal verification patterns
 - `../../../patterns/move/MOVE_V2_SYNTAX.md` - Modern syntax examples
 
 **Official Documentation:**

@@ -35,6 +35,7 @@ Review ALL categories in order:
 5. **Arithmetic Safety** - Overflow/underflow prevented?
 6. **Generic Type Safety** - Phantom types used correctly?
 7. **Testing** - 100% coverage achieved?
+8. **Formal Verification** - Move Prover mathematical proofs written and verified?
 
 ### Step 2: Access Control Audit
 
@@ -266,6 +267,24 @@ aptos move coverage source --module <module_name>
 
 **Verify output shows 100% coverage.**
 
+### Step 9: Formal Verification Audit
+
+**Verify:**
+
+- [ ] All critical mathematical calculations (fees, staking rewards, AMM swaps) have formal specifications
+- [ ] Critical state invariants (e.g. balance conservation) are defined in `spec module` blocks
+- [ ] Access control checks (e.g. admin restricted abort conditions) are formally proven
+- [ ] All specifications pass Move Prover analysis without warnings or timeouts: `aptos move prove`
+- [ ] Pragma `aborts_as_mod_cause = true` is used where applicable to prevent unexpected system aborts
+
+**Run:**
+
+```bash
+aptos move prove
+```
+
+**Verify that output shows "Proving [module_name]... OK".**
+
 ## Security Audit Report Template
 
 Generate report in this format:
@@ -322,6 +341,12 @@ Generate report in this format:
 - ✅ Access control tested
 - ✅ Edge cases covered
 
+## Formal Verification
+
+- ✅ Mathematical proofs completed using Move Prover
+- ✅ Arithmetic safety verified (no unexpected overflows)
+- ✅ Global state invariants verified (balance conservation)
+
 ## Recommendations
 
 1. Add string length validation to function X (line 42)
@@ -361,6 +386,9 @@ aptos move test --coverage
 aptos move coverage summary
 
 # Expected: 100.0% coverage
+
+# Run Move Prover
+aptos move prove
 ```
 
 ## Manual Checks
@@ -388,6 +416,7 @@ Review code for:
 
 - ✅ ALWAYS run full security checklist before deployment
 - ✅ ALWAYS verify 100% test coverage
+- ✅ ALWAYS run Move Prover (`aptos move prove`) to verify formal mathematical invariants
 - ✅ ALWAYS check access control in entry functions
 - ✅ ALWAYS validate all inputs
 - ✅ ALWAYS protect against overflow/underflow
@@ -397,7 +426,7 @@ Review code for:
 ## NEVER Rules
 
 - ❌ NEVER skip security audit before deployment
-- ❌ NEVER ignore failing security checks
+- ❌ NEVER ignore failing security checks or Move Prover validation errors
 - ❌ NEVER deploy with < 100% test coverage
 - ❌ NEVER approve code with critical vulnerabilities
 - ❌ NEVER rush security review
@@ -409,6 +438,7 @@ Review code for:
 **Pattern Documentation:**
 
 - `../../../patterns/move/SECURITY.md` - Comprehensive security guide
+- `../../../patterns/move/FORMAL_VERIFICATION.md` - Move Prover formal verification patterns
 - `../../../patterns/move/OBJECTS.md` - Object safety patterns
 
 **Official Documentation:**

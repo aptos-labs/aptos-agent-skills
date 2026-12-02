@@ -147,6 +147,7 @@ specific to their domain.
 - **[Fungible Assets](patterns/move/FUNGIBLE_ASSETS.md)** - Token standard (CRITICAL for tokens/coins)
 - **[Object Patterns](patterns/move/OBJECTS.md)** - Object model reference
 - **[Security Guide](patterns/move/SECURITY.md)** - Security checklist
+- **[Formal Verification](patterns/move/FORMAL_VERIFICATION.md)** - Move Prover formal verification patterns
 - **[Modern Syntax](patterns/move/MOVE_V2_SYNTAX.md)** - V2 syntax guide
 - **[Advanced Types](patterns/move/ADVANCED_TYPES.md)** - Advanced type patterns
 - **[Storage Optimization](patterns/move/STORAGE_OPTIMIZATION.md)** - Storage cost reduction
