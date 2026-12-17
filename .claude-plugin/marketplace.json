@@ -41,7 +41,7 @@
       "strict": false,
       "category": "blockchain",
       "tags": ["aptos", "community", "gasless"],
-      "skills": ["./smoothsend-gasless"]
+      "skills": ["./smoothsend-gasless", "./bitpont-preflight"]
     }
   ]
 }
