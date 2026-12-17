@@ -194,6 +194,7 @@ Labs. See [community-skills/README.md](community-skills/README.md) for contribut
 | Skill                                                              | Author    | Purpose                                                              |
 | ------------------------------------------------------------------ | --------- | -------------------------------------------------------------------- |
 | [smoothsend-gasless](community-skills/smoothsend-gasless/SKILL.md) | ivedmohan | Gasless / sponsor gas for users (paid; free testnet, credit mainnet) |
+| [bitpont-preflight](community-skills/bitpont-preflight/SKILL.md)   | bitpont   | Check input and APT gas balances at one mainnet ledger version       |
 
 ### Community Intent-to-Command Mapping
 
