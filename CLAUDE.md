@@ -76,6 +76,7 @@ npx create-aptos-dapp my-contract \
 | "modernize", "upgrade to v2", "update syntax"                | `/modernize-move`           |
 | "typescript", "frontend", "call from JS", "SDK", "fullstack" | `/use-ts-sdk`               |
 | "wallet adapter", "connect wallet", "useWallet"              | `/ts-sdk-wallet-adapter`    |
+| "post-quantum", "ML-DSA-44", "SLH-DSA", "Account.generate"   | `/ts-sdk-account`           |
 | "build app", "create app", "make app", "new app"             | `/create-aptos-project`     |
 | "build dApp", "create dApp", "build project", "new project"  | `/create-aptos-project`     |
 | "create project", "scaffold", "start project", "set up"      | `/create-aptos-project`     |

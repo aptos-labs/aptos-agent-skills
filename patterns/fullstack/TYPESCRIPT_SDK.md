@@ -83,6 +83,53 @@ const resource = await aptos.getAccountResource({
 });
 ```
 
+### Post-Quantum Accounts (`@aptos-labs/ts-sdk@^8.1.0`)
+
+ML-DSA-44 (FIPS 204) and SLH-DSA-SHA2-128s (FIPS 205) use opt-in, tree-shakeable subpaths so `@noble/post-quantum` stays
+out of the main bundle. Importing the subpath self-registers the scheme with `SingleKeyAccount`, `AnyPublicKey`, and
+`AnySignature`:
+
+```typescript
+import { Account, MultiKeyAccount, SigningSchemeInput } from "@aptos-labs/ts-sdk";
+import { MlDsa44PrivateKey } from "@aptos-labs/ts-sdk/ml-dsa-44";
+import { SlhDsaSha2128sPrivateKey } from "@aptos-labs/ts-sdk/slh-dsa-sha2-128s";
+
+// Generate unified SingleKeyAccount (SigningScheme.SingleKey)
+const mlDsaAccount = Account.generate({ scheme: SigningSchemeInput.MlDsa44 });
+const slhDsaAccount = Account.generate({ scheme: SigningSchemeInput.SlhDsaSha2128s });
+
+// From AIP-80 private key (ml-dsa-44-priv-0x... / slh-dsa-sha2-128s-priv-0x...)
+const mlDsaFromKey = Account.fromPrivateKey({
+  privateKey: new MlDsa44PrivateKey(process.env.ML_DSA_44_PRIVATE_KEY!, true)
+});
+const slhDsaFromKey = Account.fromPrivateKey({
+  privateKey: new SlhDsaSha2128sPrivateKey(process.env.SLH_DSA_PRIVATE_KEY!, true)
+});
+
+// From BIP-39 English mnemonic (strict hardened 5-segment Aptos BIP-44 path only)
+const derived = Account.fromDerivationPath({
+  scheme: SigningSchemeInput.MlDsa44,
+  mnemonic: process.env.MNEMONIC!,
+  path: "m/44'/637'/0'/0'/0'"
+});
+
+// Hybrid 2-of-2 MultiKey (ML-DSA-44 + Ed25519; MultiKey enforces the 64 KiB tx limit)
+const ed25519Account = Account.generate({ scheme: SigningSchemeInput.Ed25519, legacy: false });
+const hybrid = MultiKeyAccount.fromPublicKeysAndSigners({
+  publicKeys: [mlDsaAccount.publicKey, ed25519Account.publicKey],
+  signaturesRequired: 2,
+  signers: [mlDsaAccount, ed25519Account]
+});
+```
+
+- **ML-DSA-44 (FIPS 204):** 32 B seed private key (`ml-dsa-44-priv-`), 1,312 B public key (`ml-dsa-44-pub-`), 2,420 B
+  hedged signature (`ml-dsa-44-sig-`), `AnyPublicKeyVariant.MlDsa44 = 6`, `AnySignatureVariant.MlDsa44 = 5`, max 17
+  key+sig pairs in a 64 KiB `MultiKey` tx. On-chain verification is gated by VM feature flag `133`
+  (`ML_DSA_44_SIGNATURE`). REST API emits `"ml_dsa44"`; accept both `"ml_dsa44"` and `"ml_dsa_44"`.
+- **SLH-DSA-SHA2-128s (FIPS 205 / AIP-137):** 48 B private key (`slh-dsa-sha2-128s-priv-`), 32 B public key, 7,856 B
+  deterministic signature, `AnyPublicKeyVariant.SlhDsaSha2_128s = 5`, `AnySignatureVariant.SlhDsaSha2_128s = 4`, max 8
+  key+sig pairs in a 64 KiB `MultiKey` tx.
+
 ---
 
 ## View Functions (Read-Only)
