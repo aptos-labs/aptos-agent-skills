@@ -47,15 +47,15 @@ patterns** to add new entry/view functions for your Move contracts.
 
 Route to the appropriate granular skill based on the task:
 
-| Task                                           | Skill                                                      |
-| ---------------------------------------------- | ---------------------------------------------------------- |
-| Set up Aptos client / configure network        | [ts-sdk-client](../ts-sdk-client/SKILL.md)                 |
-| Create accounts/signers (server-side)          | [ts-sdk-account](../ts-sdk-account/SKILL.md)               |
-| Parse, format, or derive addresses             | [ts-sdk-address](../ts-sdk-address/SKILL.md)               |
-| Build, sign, submit, simulate transactions     | [ts-sdk-transactions](../ts-sdk-transactions/SKILL.md)     |
-| Read on-chain data (view, balances, resources) | [ts-sdk-view-and-query](../ts-sdk-view-and-query/SKILL.md) |
-| Map Move types to TypeScript types             | [ts-sdk-types](../ts-sdk-types/SKILL.md)                   |
-| Connect wallet in React frontend               | [ts-sdk-wallet-adapter](../ts-sdk-wallet-adapter/SKILL.md) |
+| Task                                                             | Skill                                                      |
+| ---------------------------------------------------------------- | ---------------------------------------------------------- |
+| Set up Aptos client / configure network                          | [ts-sdk-client](../ts-sdk-client/SKILL.md)                 |
+| Create accounts/signers (server-side, incl. ML-DSA-44 & SLH-DSA) | [ts-sdk-account](../ts-sdk-account/SKILL.md)               |
+| Parse, format, or derive addresses                               | [ts-sdk-address](../ts-sdk-address/SKILL.md)               |
+| Build, sign, submit, simulate transactions                       | [ts-sdk-transactions](../ts-sdk-transactions/SKILL.md)     |
+| Read on-chain data (view, balances, resources)                   | [ts-sdk-view-and-query](../ts-sdk-view-and-query/SKILL.md) |
+| Map Move types to TypeScript types                               | [ts-sdk-types](../ts-sdk-types/SKILL.md)                   |
+| Connect wallet in React frontend                                 | [ts-sdk-wallet-adapter](../ts-sdk-wallet-adapter/SKILL.md) |
 
 ## Fullstack dApp Workflow
 
@@ -163,12 +163,29 @@ async function submitTransaction(
 
 ### AIP-80 Private Key Format (v2.0+)
 
-Ed25519 and Secp256k1 private keys now use an AIP-80 prefixed format when serialized with `toString()`:
+Private keys use an AIP-80 prefixed format when serialized with `toString()` / `toAIP80String()` (`ed25519-priv-`,
+`secp256k1-priv-`, `secp256r1-priv-`, `slh-dsa-sha2-128s-priv-`, and `ml-dsa-44-priv-`; ML-DSA-44 also defines
+`ml-dsa-44-pub-` and `ml-dsa-44-sig-`):
 
 ```typescript
 const key = new Ed25519PrivateKey("0x...");
 key.toString(); // Returns AIP-80 prefixed format, NOT raw hex
 ```
+
+### Post-Quantum Accounts (v8.1.0+)
+
+ML-DSA-44 (FIPS 204) and SLH-DSA-SHA2-128s (FIPS 205) are provided via opt-in, tree-shakeable subpath exports that
+self-register with `SingleKeyAccount`, `AnyPublicKey`, and `AnySignature` on import:
+
+```typescript
+import { Account, SigningSchemeInput } from "@aptos-labs/ts-sdk";
+import "@aptos-labs/ts-sdk/ml-dsa-44"; // or "@aptos-labs/ts-sdk/slh-dsa-sha2-128s"
+
+const pqAccount = Account.generate({ scheme: SigningSchemeInput.MlDsa44 });
+```
+
+See [ts-sdk-account](../ts-sdk-account/SKILL.md) for key sizes, AIP-80 prefixes, hardened mnemonic derivation, and
+hybrid `MultiKeyAccount` usage.
 
 ### Fungible Asset Transfers (v1.39+)
 

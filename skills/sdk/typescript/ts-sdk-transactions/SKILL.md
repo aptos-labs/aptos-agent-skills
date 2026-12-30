@@ -125,6 +125,12 @@ if (!simResult.success) {
 console.log("Gas used:", simResult.gas_used);
 ```
 
+> **Post-quantum accounts (`@aptos-labs/ts-sdk@^8.1.0`):** `simulate.simple` automatically uses full-size zero-filled
+> placeholder signatures for ML-DSA-44 (2,420 bytes) and SLH-DSA-SHA2-128s (7,856 bytes) — for both `SingleKey` and
+> `MultiKey` accounts — so simulated gas reflects actual transaction size. Remember Aptos's 64 KiB (65,536-byte) signed
+> transaction cap when building `MultiKey` transactions (at most 17 ML-DSA-44 or 8 SLH-DSA-SHA2-128s key+signature
+> pairs).
+
 ---
 
 ## Sponsored transactions (fee payer)

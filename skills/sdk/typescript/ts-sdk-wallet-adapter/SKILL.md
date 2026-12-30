@@ -47,7 +47,10 @@ npm install @aptos-labs/wallet-adapter-react
 ```
 
 Modern AIP-62 standard wallets (Petra, Nightly, etc.) are autodetected and do NOT require additional packages. Legacy
-wallets need their plugin package installed separately.
+wallets need their plugin package installed separately. Recent `@aptos-labs/wallet-adapter-core` /
+`@aptos-labs/wallet-adapter-react` releases also auto-register `@aptos-labs/ts-sdk/ml-dsa-44` and
+`@aptos-labs/ts-sdk/slh-dsa-sha2-128s` so post-quantum `AnyPublicKey` and `AnySignature` values from wallets deserialize
+and verify automatically.
 
 ---
 

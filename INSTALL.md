@@ -66,16 +66,16 @@ npx skills add aptos-labs/aptos-agent-skills -a copilot
 
 ### TypeScript SDK
 
-| Skill                   | Description                                                                    |
-| ----------------------- | ------------------------------------------------------------------------------ |
-| `use-ts-sdk`            | Aptos TypeScript SDK orchestrator for frontend integration                     |
-| `ts-sdk-client`         | Set up Aptos client with AptosConfig and network selection                     |
-| `ts-sdk-account`        | Create Aptos accounts and signers from private keys or derivation paths        |
-| `ts-sdk-address`        | Parse and derive Aptos account addresses (AIP-40)                              |
-| `ts-sdk-transactions`   | Build, sign, and submit Aptos transactions including sponsored and multi-agent |
-| `ts-sdk-view-and-query` | Call Move view functions and query on-chain Aptos data                         |
-| `ts-sdk-types`          | Map Move types to TypeScript (u64, u128, address, vector)                      |
-| `ts-sdk-wallet-adapter` | Integrate Aptos wallets into React apps with useWallet                         |
+| Skill                   | Description                                                                          |
+| ----------------------- | ------------------------------------------------------------------------------------ |
+| `use-ts-sdk`            | Aptos TypeScript SDK orchestrator for frontend integration                           |
+| `ts-sdk-client`         | Set up Aptos client with AptosConfig and network selection                           |
+| `ts-sdk-account`        | Create Aptos accounts and signers (Ed25519, Secp256k1, ML-DSA-44, SLH-DSA, MultiKey) |
+| `ts-sdk-address`        | Parse and derive Aptos account addresses (AIP-40)                                    |
+| `ts-sdk-transactions`   | Build, sign, and submit Aptos transactions including sponsored and multi-agent       |
+| `ts-sdk-view-and-query` | Call Move view functions and query on-chain Aptos data                               |
+| `ts-sdk-types`          | Map Move types to TypeScript (u64, u128, address, vector)                            |
+| `ts-sdk-wallet-adapter` | Integrate Aptos wallets into React apps with useWallet                               |
 
 ### Project Setup
 
